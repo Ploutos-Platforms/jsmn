@@ -373,10 +373,29 @@ JSMN_API int jsmn_parse(jsmn_parser *parser, const char *js, const size_t len,
     case '\n':
     case ' ':
       break;
-    case ':':
+    case ':': {
+      int k;
+      for (k = parser->pos + 1; k < (int)len && (js[k] == ' ' || js[k] == '\t' || js[k] == '\r' || js[k] == '\n'); k++) {
+      }
+      if (k >= (int)len || js[k] == '\0') {
+        return JSMN_ERROR_PART;
+      }
+      if (js[k] == '}' || js[k] == ']' || js[k] == ',' || js[k] == ':') {
+        return JSMN_ERROR_INVAL;
+      }
       parser->toksuper = parser->toknext - 1;
       break;
-    case ',':
+    }
+    case ',': {
+      int k;
+      for (k = parser->pos + 1; k < (int)len && (js[k] == ' ' || js[k] == '\t' || js[k] == '\r' || js[k] == '\n'); k++) {
+      }
+      if (k >= (int)len || js[k] == '\0') {
+        return JSMN_ERROR_PART;
+      }
+      if (js[k] == '}' || js[k] == ']' || js[k] == ',' || js[k] == ':') {
+        return JSMN_ERROR_INVAL;
+      }
       if (tokens != NULL && parser->toksuper != -1 &&
           tokens[parser->toksuper].type != JSMN_ARRAY &&
           tokens[parser->toksuper].type != JSMN_OBJECT) {
@@ -394,6 +413,7 @@ JSMN_API int jsmn_parse(jsmn_parser *parser, const char *js, const size_t len,
 #endif
       }
       break;
+    }
 #ifdef JSMN_STRICT
     /* In strict mode primitives are: numbers and booleans */
     case '-':

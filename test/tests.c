@@ -336,7 +336,20 @@ int test_object_key(void) {
   return 0;
 }
 
+int test_leading_trailing_colons_commas(void) {
+  check(parse("{\"a\":}", JSMN_ERROR_INVAL, 3));
+  check(parse("{\"a\":1,}", JSMN_ERROR_INVAL, 4));
+  check(parse("[1,]", JSMN_ERROR_INVAL, 3));
+  check(parse("[1,,2]", JSMN_ERROR_INVAL, 4));
+  check(parse("{\"a\":", JSMN_ERROR_PART, 2));
+  check(parse("{\"a\":1,", JSMN_ERROR_PART, 4));
+  check(parse("[1,", JSMN_ERROR_PART, 3));
+  check(parse("{\"a\" : ", JSMN_ERROR_PART, 2));
+  return 0;
+}
+
 int main(void) {
+  test(test_leading_trailing_colons_commas, "test_leading_trailing_colons_commas");
   test(test_empty, "test for a empty JSON objects/arrays");
   test(test_object, "test for a JSON objects");
   test(test_array, "test for a JSON arrays");
